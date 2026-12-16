@@ -1,0 +1,565 @@
+/* Sayfa içi katman. Shadow DOM içinde yüklenir; sayfanın stillerinden etkilenmez. */
+
+:host {
+  --glass: #e8ecef;
+  --paper: #ffffff;
+  --ink: #1b2b4b;
+  --ink-soft: rgba(27, 43, 75, 0.72);
+  --graphite: #5d6677;
+  --rule: #d3d9df;
+  --marker: #ffe94d;
+  --marker-soft: rgba(255, 233, 77, 0.32);
+  --nonphoto: #9ed3e8;
+  --error: #b3261e;
+  --font: "OCRC Atkinson", "Atkinson Hyperlegible Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+}
+
+/* ---------- Seçim katmanı ---------- */
+
+.sel-layer {
+  position: fixed;
+  inset: 0;
+  cursor: crosshair;
+  background: rgba(27, 43, 75, 0.28);
+  touch-action: none;
+  user-select: none;
+}
+
+.sel-layer.dragging {
+  background: transparent;
+}
+
+.sel-box {
+  position: fixed;
+  display: none;
+  background: var(--marker-soft);
+  outline: 1.5px solid var(--ink);
+  box-shadow: 0 0 0 100vmax rgba(27, 43, 75, 0.28);
+  pointer-events: none;
+}
+
+.sel-layer.dragging .sel-box {
+  display: block;
+}
+
+.sel-size {
+  position: absolute;
+  right: -1.5px;
+  top: calc(100% + 6px);
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: #fff;
+  font: 600 11px/1.5 var(--font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sel-hint {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 32px);
+  padding: 7px 8px 7px 8px;
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 13.5px/1.35 var(--font);
+  box-shadow: 0 0 0 1px rgba(27, 43, 75, 0.14), 0 10px 30px -10px rgba(27, 43, 75, 0.45);
+  pointer-events: none;
+}
+
+.sel-hint .mode {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--marker);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sel-hint .key {
+  padding: 1px 6px;
+  border: 1px solid var(--rule);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  color: var(--graphite);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* ---------- Bekleme göstergesi ---------- */
+
+.loader {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 12px 7px 10px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font: 500 13px/1.3 var(--font);
+  box-shadow: 0 8px 24px -8px rgba(27, 43, 75, 0.55);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.loader-bar {
+  position: relative;
+  width: 22px;
+  height: 10px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* Tarayıcı ışığı gibi soldan sağa geçen şerit */
+.loader-bar::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  background: var(--marker);
+  animation: scan 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes scan {
+  from { left: 0; }
+  to { left: calc(100% - 5px); }
+}
+
+.region-pulse {
+  position: absolute;
+  outline: 1.5px dashed var(--ink-soft);
+  outline-offset: 2px;
+  background: var(--marker-soft);
+  pointer-events: none;
+}
+
+/* ---------- Kartlar ---------- */
+
+.card {
+  position: absolute;
+  width: max-content;
+  min-width: 240px;
+  max-width: min(440px, calc(100vw - 24px));
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 14px/1.5 var(--font);
+  box-shadow: 0 0 0 1px rgba(27, 43, 75, 0.16), 0 18px 40px -18px rgba(27, 43, 75, 0.5);
+  pointer-events: auto;
+  animation: card-in 0.16s ease-out;
+}
+
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 8px 0 14px;
+  color: var(--graphite);
+  font-size: 12.5px;
+  cursor: grab;
+  user-select: none;
+}
+
+.card-head:active {
+  cursor: grabbing;
+}
+
+.card-head .pair {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--graphite);
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  background: var(--glass);
+  color: var(--ink);
+}
+
+.icon-btn:focus-visible,
+.text-btn:focus-visible,
+.live-btn:focus-visible {
+  outline: 2px solid var(--nonphoto);
+  outline-offset: 1px;
+}
+
+.icon-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.icon-btn.done {
+  color: #2f7a3e;
+}
+
+.card-body {
+  padding: 4px 14px 12px;
+}
+
+.translation {
+  margin: 0;
+  font-size: 16.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 46vh;
+  overflow: auto;
+}
+
+.original {
+  margin: 10px 0 0;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--rule);
+}
+
+.text-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px 2px 0;
+  border: 0;
+  background: none;
+  color: var(--graphite);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.text-btn:hover {
+  color: var(--ink);
+}
+
+.text-btn svg {
+  width: 12px;
+  height: 12px;
+  transition: transform 0.15s;
+}
+
+.original.open .text-btn svg {
+  transform: rotate(90deg);
+}
+
+.original-text {
+  display: none;
+  margin: 6px 0 0;
+  color: var(--graphite);
+  font-size: 13.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 24vh;
+  overflow: auto;
+}
+
+.original.open .original-text {
+  display: block;
+}
+
+/* Fosforlu kalem izi: tasarımın tek vurgusu */
+.marked {
+  padding: 0 0.18em;
+  margin: 0 -0.18em;
+  background-image: linear-gradient(
+    176deg,
+    transparent 0 32%,
+    var(--marker) 32% 90%,
+    transparent 90%
+  );
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* ---------- Sözlük kartı ---------- */
+
+.dict .word-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 2px 0 0;
+}
+
+.dict .word {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 750;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.dict .phonetic {
+  color: var(--graphite);
+  font-size: 13.5px;
+}
+
+.dict .translation {
+  margin-top: 8px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.dict dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 12px;
+  margin: 12px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--rule);
+  font-size: 13.5px;
+}
+
+.dict dt {
+  color: var(--graphite);
+}
+
+.dict dd {
+  margin: 0;
+}
+
+.dict .defs {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+
+.dict .defs li + li {
+  margin-top: 6px;
+}
+
+.dict .defs em {
+  display: block;
+  color: var(--graphite);
+}
+
+/* ---------- Hata kartı ---------- */
+
+.card.error .card-head {
+  color: var(--error);
+}
+
+.card.error .translation {
+  font-size: 14.5px;
+}
+
+/* ---------- Yerinde çeviri (sayfa metni) ---------- */
+
+.inplace {
+  position: absolute;
+  margin: 0;
+  padding: 0 1px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  pointer-events: auto;
+  box-shadow: 0 0 0 2px var(--inplace-bg, #fff);
+  border-radius: 1px;
+}
+
+.inplace-group.peek .inplace,
+.paint-group.peek .paint {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.group-bar {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 3px 3px 10px;
+  border-radius: 9px;
+  background: var(--paper);
+  color: var(--graphite);
+  font: 400 12.5px/1 var(--font);
+  box-shadow: 0 0 0 1px rgba(27, 43, 75, 0.16), 0 8px 22px -10px rgba(27, 43, 75, 0.5);
+  pointer-events: auto;
+  white-space: nowrap;
+}
+
+.group-bar .pair {
+  margin-right: 6px;
+}
+
+.group-bar .icon-btn {
+  width: 26px;
+  height: 26px;
+}
+
+.group-bar .icon-btn[aria-pressed="true"] {
+  background: var(--marker);
+  color: var(--ink);
+}
+
+/* ---------- Görsel üzerine boyama ---------- */
+
+.paint {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 4px;
+  border-radius: 6px;
+  text-align: center;
+  font-family: var(--font);
+  font-weight: 700;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+  pointer-events: auto;
+}
+
+/* ---------- Canlı altyazı ---------- */
+
+.live {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  width: min(760px, calc(100vw - 32px));
+  border-radius: 14px;
+  background: rgba(27, 43, 75, 0.94);
+  color: #fff;
+  font: 400 15px/1.45 var(--font);
+  box-shadow: 0 16px 40px -14px rgba(0, 0, 0, 0.6);
+  pointer-events: auto;
+}
+
+.live.top {
+  top: 20px;
+  bottom: auto;
+}
+
+.live-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 0 14px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12.5px;
+  cursor: grab;
+  user-select: none;
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--marker);
+  box-shadow: 0 0 0 3px rgba(255, 233, 77, 0.22);
+}
+
+.live.paused .live-dot {
+  background: rgba(255, 255, 255, 0.4);
+  box-shadow: none;
+}
+
+.live-head .pair {
+  flex: 1;
+}
+
+.live-btn {
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.live-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.live-body {
+  padding: 4px 16px 12px;
+}
+
+.live-orig {
+  margin: 0 0 2px;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.live-text {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.4;
+  min-height: 1.4em;
+}
+
+.live-text.waiting {
+  color: rgba(255, 255, 255, 0.55);
+  font-weight: 400;
+  font-size: 15px;
+}
+
+.live-region {
+  position: absolute;
+  outline: 1.5px dashed rgba(158, 211, 232, 0.9);
+  outline-offset: 3px;
+  pointer-events: none;
+}
+
+/* ---------- Bildirim ---------- */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  max-width: min(480px, calc(100vw - 32px));
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: #fff;
+  font: 400 13.5px/1.4 var(--font);
+  box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card { animation: none; }
+  .loader-bar::after { animation-duration: 2.4s; }
+}

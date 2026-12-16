@@ -1,52 +1,55 @@
 {
   "manifest_version": 3,
-  "name": "OCR Türkçe & Çoklu Dil Çeviri",
-  "version": "1.0",
-  "description": "Seçtiğiniz alandaki metin ve görselleri algılayıp Türkçe veya istediğiniz dile çevirir.",
+  "name": "OCR Çeviri",
+  "version": "2.0.0",
+  "description": "Ekranda bir alan seç: metni okur, istediğin dile çevirir ve yerinde gösterir. Görsel, manga ve video altyazıları dahil.",
   "author": "auxy",
-  "permissions": [
-    "activeTab",
-    "scripting",
-    "storage"
+  "minimum_chrome_version": "116",
+  "permissions": ["activeTab", "scripting", "storage", "offscreen", "contextMenus"],
+  "host_permissions": [
+    "https://translate.googleapis.com/*",
+    "https://clients5.google.com/*",
+    "https://api.dictionaryapi.dev/*",
+    "https://api.ocr.space/*",
+    "https://cdn.jsdelivr.net/*"
   ],
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "src/background.js",
+    "type": "module"
   },
   "action": {
     "default_title": "OCR Çeviri",
-    "default_popup": "popup.html",
+    "default_popup": "src/popup.html",
     "default_icon": {
-      "16": "icon16.png",
-      "48": "icon48.png",
-      "128": "icon128.png"
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
     }
   },
   "icons": {
-    "16": "icon16.png",
-    "48": "icon48.png",
-    "128": "icon128.png"
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
   },
   "commands": {
-    "activate_ocr": {
-      "suggested_key": {
-        "default": "Ctrl+Shift+S",
-        "mac": "Command+Shift+S"
-      },
-      "description": "Ekran Çeviri Seçimini Başlat"
+    "start-selection": {
+      "suggested_key": { "default": "Ctrl+Shift+S", "mac": "Command+Shift+S" },
+      "description": "Seçili modla alan seçmeye başla"
+    },
+    "start-word": {
+      "suggested_key": { "default": "Ctrl+Shift+Y", "mac": "Command+Shift+Y" },
+      "description": "Sözlük modunda kelime seç"
     }
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
   },
   "web_accessible_resources": [
     {
-      "resources": [
-        "style.css",
-        "icon16.png",
-        "icon48.png",
-        "icon128.png",
-        "icon.png"
-      ],
-      "matches": [
-        "<all_urls>"
-      ]
+      "resources": ["src/overlay.css", "fonts/*.woff2"],
+      "matches": ["<all_urls>"]
     }
   ]
 }

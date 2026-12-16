@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>OCR Çeviri</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main id="main" class="view">
+    <header class="top">
+      <img src="../icons/icon48.png" alt="" class="logo" width="24" height="24">
+      <h1>OCR Çeviri</h1>
+      <button id="openSettings" class="icon-btn" title="Ayarlar" aria-label="Ayarlar">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 6h8M15 6h2M3 14h2M9 14h8"/><circle cx="13" cy="6" r="2"/><circle cx="7" cy="14" r="2"/></svg>
+      </button>
+    </header>
+
+    <section class="langs" aria-label="Diller">
+      <label class="lang">
+        <span class="lang-label">Kaynak</span>
+        <select id="sourceLang"></select>
+      </label>
+      <button id="swap" class="icon-btn swap" title="Dilleri değiştir" aria-label="Dilleri değiştir">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h12l-3-3M16 13H4l3 3"/></svg>
+      </button>
+      <label class="lang">
+        <span class="lang-label">Hedef</span>
+        <select id="targetLang"></select>
+      </label>
+    </section>
+
+    <fieldset class="modes">
+      <legend>Ne çevrilecek?</legend>
+      <label class="mode">
+        <input type="radio" name="mode" value="area">
+        <span class="mode-name"><span class="mark">Sayfa alanı</span></span>
+        <span class="mode-desc">Metin çevirisi yazının üstüne yerleşir. Tıklarsan tek paragrafı çevirir.</span>
+      </label>
+      <label class="mode">
+        <input type="radio" name="mode" value="word">
+        <span class="mode-name"><span class="mark">Sözlük</span></span>
+        <span class="mode-desc">Kelimeye tıkla: anlamları, türü ve okunuşu.</span>
+      </label>
+      <label class="mode">
+        <input type="radio" name="mode" value="image">
+        <span class="mode-name"><span class="mark">Görsel ve manga</span></span>
+        <span class="mode-desc">Resimdeki yazıyı okur, çeviriyi balonun içine basar.</span>
+      </label>
+      <label class="mode">
+        <input type="radio" name="mode" value="live">
+        <span class="mode-name"><span class="mark">Video altyazısı</span></span>
+        <span class="mode-desc">Altyazıyı izler, her yeni satırı anında çevirir.</span>
+      </label>
+    </fieldset>
+
+    <button id="start" class="primary">
+      <span id="startText">Alan seç</span>
+      <kbd id="startKey">Ctrl+Shift+S</kbd>
+    </button>
+    <p id="error" class="error" role="alert" hidden></p>
+
+    <section class="history" aria-labelledby="historyTitle">
+      <div class="history-head">
+        <h2 id="historyTitle">Son çeviriler</h2>
+        <button id="clearHistory" class="link-btn" hidden>Temizle</button>
+      </div>
+      <ol id="historyList" class="history-list"></ol>
+      <p id="historyEmpty" class="empty">Çevirdiklerin burada birikir. Birine tıklayınca çeviri panoya kopyalanır.</p>
+    </section>
+  </main>
+
+  <section id="settings" class="view" hidden>
+    <header class="top">
+      <button id="closeSettings" class="icon-btn" title="Geri" aria-label="Geri">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l-6 6 6 6"/></svg>
+      </button>
+      <h1>Ayarlar</h1>
+    </header>
+
+    <fieldset class="modes">
+      <legend>Yazı tanıma motoru</legend>
+      <label class="mode">
+        <input type="radio" name="engine" value="local">
+        <span class="mode-name"><span class="mark">Cihazda</span></span>
+        <span class="mode-desc">Görüntü bilgisayarından çıkmaz. Türkçe ve İngilizce hazır gelir; diğer diller ilk kullanımda bir kez indirilir.</span>
+      </label>
+      <label class="mode">
+        <input type="radio" name="engine" value="ocrspace">
+        <span class="mode-name"><span class="mark">OCR.space</span></span>
+        <span class="mode-desc">Kaynak dili kendisi algılar; Japonca, Korece ve Çincede daha iyi. Görüntü OCR.space sunucusuna gönderilir.</span>
+      </label>
+    </fieldset>
+
+    <label class="field" id="keyField">
+      <span class="field-label">OCR.space anahtarı</span>
+      <input id="ocrKey" type="text" spellcheck="false" autocomplete="off" placeholder="Boş bırakırsan ortak deneme anahtarı kullanılır">
+      <span class="field-help">Ortak anahtar sık sık sınıra takılır. ocr.space/ocrapi adresinden ücretsiz kendi anahtarını alabilirsin.</span>
+    </label>
+
+    <div class="setting-row">
+      <div>
+        <span class="field-label">Klavye kısayolları</span>
+        <span class="field-help">Alan seçme ve sözlük kısayollarını değiştir.</span>
+      </div>
+      <button id="shortcuts" class="secondary">Düzenle</button>
+    </div>
+
+    <p class="version">Sürüm <span id="version"></span></p>
+  </section>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

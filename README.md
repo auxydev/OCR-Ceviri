@@ -1,6 +1,12 @@
 # OCR Çeviri
 
+**by auxy**
+
 Ekranda bir alan seç: eklenti oradaki yazıyı okur, istediğin dile çevirir ve sonucu yazının olduğu yerde gösterir. Normal web metni, görseller, manga balonları ve video altyazıları için çalışır. Chrome (Manifest V3) eklentisi.
+
+<p>
+  <img src="docs/popup.png" width="300" alt="Eklenti penceresi: dil seçimi, çeviri modları ve son çeviriler">
+</p>
 
 ## Neler yapar
 
@@ -11,9 +17,32 @@ Ekranda bir alan seç: eklenti oradaki yazıyı okur, istediğin dile çevirir v
 - **Sağ tık:** Seçili metni ya da bir görseldeki yazıyı doğrudan çevir.
 - **Geçmiş:** Son 50 çeviri saklanır; popup'ta birine tıklayınca çeviri panoya kopyalanır.
 
+### Sayfa alanı
+
+Alanı sürükle; seçilen paragraflar yerinde çevrilir.
+
+<img src="docs/secim.png" width="49%" alt="Seçim sırasında sayfa"> <img src="docs/yerinde-ceviri.png" width="49%" alt="Paragrafların çevirisi orijinal metnin yerinde">
+
+### Sözlük
+
+<img src="docs/sozluk.png" width="640" alt="Sözlük kartı: kelime, çeviri, diğer karşılıklar ve tanım">
+
+### Görsel ve manga
+
+Her konuşma balonu ayrı okunur; çeviri balonun rengiyle içine basılır.
+
+<img src="docs/manga.png" width="640" alt="Manga balonlarına basılmış Türkçe çeviri">
+
+### Video altyazısı
+
+<img src="docs/altyazi.png" width="640" alt="Video altyazısının alttaki çubukta çevirisi">
+
 ## Kurulum
 
-1. `OCR-Ceviri-v2.0.0.zip` dosyasını bir klasöre çıkar (ya da depoyu klonla).
+1. Bu sayfada **Code → Download ZIP** ile indirip bir klasöre çıkar ya da depoyu klonla:
+   ```bash
+   git clone https://github.com/auxydev/OCR-Ceviri.git
+   ```
 2. Chrome'da `chrome://extensions` adresini aç.
 3. Sağ üstteki **Geliştirici modu**nu aç.
 4. **Paketlenmemiş öğe yükle**'ye tıkla ve içinde `manifest.json` bulunan klasörü seç.
@@ -39,6 +68,18 @@ Ayarlardan iki motor arasında seçim yapılır:
 - **OCR.space:** Kaynak dili kendisi algılar, Asya dillerinde daha iyidir. Görüntü OCR.space sunucusuna gönderilir. Ortak deneme anahtarı sık sık sınıra takılır; [ocr.space/ocrapi](https://ocr.space/ocrapi) adresinden ücretsiz kendi anahtarını alıp ayarlara girebilirsin.
 
 Çeviri Google Çeviri'nin herkese açık uç noktasıyla yapılır.
+
+## Sürüm 2.0'da neler değişti
+
+- Yazı tanıma artık eklentinin içinde çalışıyor; ortak OCR.space anahtarının istek ve boyut sınırları yüzünden yaşanan hatalar bitti.
+- Eklenti güncellendikten sonra sayfayı yenilemeden çalışmama sorunu giderildi.
+- Seçim karartması artık ekran görüntüsüne girmiyor, OCR daha doğru okuyor.
+- Çeviri istekleri arka plan servisinden gidiyor; bazı sitelerde engellenme sorunu çözüldü.
+- Sözlük modu Türkçe karakterleri silmiyor.
+- Paragraflar ayrı ayrı çevriliyor, çeviriler yanlış paragrafa kaymıyor.
+- Bölge seçerek canlı altyazı çevirisi çalışıyor; daha fazla video oynatıcısı tanınıyor.
+- Manga balonları ayrı ayrı çevriliyor; sağ tık menüsü, tıklayarak paragraf/kelime seçme eklendi.
+- Arayüz ve simge yeniden tasarlandı.
 
 ## Nasıl çalışır
 
@@ -74,8 +115,9 @@ src/
 icons/            eklenti simgeleri
 fonts/            Atkinson Hyperlegible Next (SIL OFL)
 vendor/           Tesseract.js, çekirdek ve tur/eng dil verisi (Apache 2.0)
+docs/             README görselleri (eklentiye dahil değil)
 ```
 
 ## Lisans
 
-MIT. Paketlenen üçüncü taraf bileşenlerin lisansları `vendor/` ve `fonts/` klasörlerindedir.
+MIT (ayrıntılar `LICENSE` dosyasında). Paketlenen üçüncü taraf bileşenlerin lisansları `vendor/` ve `fonts/` klasörlerindedir.
